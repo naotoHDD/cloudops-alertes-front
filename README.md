@@ -1,78 +1,61 @@
-# CloudOps Manager — Frontend « Alertes & incidents »
+# CloudOps Manager
 
-Première étape du projet CloudOps Manager : **uniquement le frontend Next.js**.
-Le but est de comprendre comment afficher des alertes et suivre le traitement d'un incident.
+CloudOps regroupe un inventaire et un suivi des incidents. Le frontend Next.js envoie des requêtes HTTP à NestJS. Les services NestJS utilisent Prisma pour lire et écrire dans PostgreSQL.
 
-> ⚠️ **Démo / prototype.** Pas de connexion à un serveur réel, de base de données, de backend NestJS ni d'authentification. Les incidents sont simulés. Ne pas utiliser ce prototype pour surveiller une infrastructure de production.
+## Reprendre le projet existant sur ton PC
 
-## Démarrer le projet
+1. Arrête les terminaux de développement avant de remplacer le code.
+2. Depuis la branche `main` du dépôt, récupère les sources avec `git pull --ff-only origin main`.
+3. Garde ton fichier `cloudops-backend/.env` et ta base PostgreSQL. Cette version utilise le schéma déjà en place.
+4. Ouvre deux terminaux PowerShell à la racine.
 
-Avoir **Node.js** et **npm** installés.
+**Terminal du backend**
 
-```bash
-npm install
+```powershell
+cd cloudops-backend
+npm run start:dev
+```
+
+**Terminal du frontend**
+
+```powershell
 npm run dev
 ```
 
-Ouvrir **http://localhost:3000**.
+Ouvre http://localhost:3000 avec ton compte actuel. Swagger se trouve sur http://localhost:3001/api. Les dépendances sont celles du projet existant.
 
-Vérifier TypeScript :
+## Installation dans un nouveau dossier
 
-```bash
-npm run typecheck
-```
+Installe les dépendances avec `npm ci` dans chaque dossier contenant un `package.json`. Pour utiliser ta base locale, copie ton fichier `.env` dans le nouveau dossier backend. Pour une base vide uniquement, configure `DATABASE_URL`, `JWT_SECRET` et `PORT=3001`, puis exécute depuis `cloudops-backend` :
 
-Préparer une version de production :
-
-```bash
+```powershell
+npx prisma migrate deploy --config prisma7.config.ts
+npx prisma generate --config prisma7.config.ts
 npm run build
-npm run start
+node dist/scripts/create-test-admin.js
 ```
 
-## Fonctionnalités déjà codées
+Le script affiche le mot de passe initial à la création du compte. Un compte déjà présent conserve son mot de passe.
 
-1. Voir les alertes et les statistiques (nouvelles, en cours, résolues).
-2. Rechercher par titre ou serveur et filtrer par état.
-3. Simuler trois problèmes : CPU élevé, RAM élevée, serveur hors ligne.
-4. Lire le détail d'un incident et son historique.
-5. Passer de **Nouvelle → En cours → Résolue**.
-6. Conserver les changements dans `localStorage` (dans ce navigateur seulement).
-7. Réinitialiser les données de démonstration.
+## Comprendre le code à partir d’un exemple
 
-## Comprendre les fichiers
+Quand tu ajoutes une équipe, le formulaire de `src/components/Ressources.tsx` envoie un nom à `POST /teams`. Le contrôleur vérifie le rôle, le DTO valide le nom, puis le service crée la ligne avec Prisma. La réponse revient au formulaire, qui recharge la liste. Retrouve les quatre fichiers dans `cloudops-backend/src/teams` : module, contrôleur, DTO et service.
 
-```text
-src/
-├── app/
-│   ├── page.tsx            # Ouvre la page principale
-│   ├── layout.tsx          # Structure générale HTML
-│   └── globals.css         # Apparence / responsive
-├── components/
-│   └── TableauAlertes.tsx  # Interface et boutons interactifs
-└── lib/
-    ├── types.ts           # Types TypeScript
-    └── demo-data.ts       # Seuils, scénarios et données fictives
-```
+| Écran | Opérations |
+| --- | --- |
+| Vue d’ensemble | Lire les compteurs et les cinq dernières mesures |
+| Équipes, projets, environnements | Créer, modifier, supprimer et relier les ressources |
+| Serveurs | Renseigner le projet, la capacité, l’IP, le statut et les seuils CPU/RAM |
+| Applications | Choisir la version, le statut, un serveur et un environnement du même projet |
+| Métriques | Saisir une mesure CPU/RAM et la disponibilité d’un serveur |
+| Alertes et incidents | Simuler une mesure, filtrer les alertes, prendre en charge, résoudre et lire l’historique |
+| Utilisateurs | Créer un compte, choisir son rôle et consulter la liste |
+| Membres des projets | Affecter un utilisateur à un projet ou retirer son affectation |
 
-Les commentaires dans le code expliquent les idées principales.
+Le rôle VIEWER consulte l’inventaire et les incidents. DEVOPS peut aussi modifier l’infrastructure et traiter les alertes. ADMIN peut en plus supprimer des ressources et gérer les comptes et affectations. Les affectations documentent les participants aux projets. Les autorisations de cette version sont définies par rôle.
 
-## Comment fonctionne la simulation ?
+## Parcours à essayer lors de la prochaine séance
 
-- CPU : une alerte si la valeur est **strictement supérieure à 85 %**.
-- RAM : une alerte si la valeur est **strictement supérieure à 90 %**.
-- Disponibilité : une alerte si la valeur est **0** (hors ligne).
+Crée une équipe, puis un projet. Dans ce projet, crée un environnement et un serveur. Associe une application aux deux. Dans **Alertes et incidents**, sélectionne le serveur et simule un CPU élevé. Avec le seuil initial de 85 %, la mesure simulée de 95 % déclenche une alerte. Prends-la en charge, résous-la, puis ouvre son historique.
 
-Ces seuils ont été choisis **pour la démo**, pas pour une surveillance réelle.
-Cliquer sur un des trois scénarios ajoute une alerte dans la liste. Elle peut ensuite être prise en charge et résolue.
-
-## Étapes suivantes (non réalisées)
-
-- Créer l'API **NestJS** (`GET /alerts`, `POST /alerts`, `PATCH /alerts/:id`).
-- Connecter **PostgreSQL + Prisma** pour enregistrer les alertes.
-- Ajouter l'authentification **JWT** et les rôles (Admin / DevOps / Viewer).
-- Connecter le frontend à l'API, puis intégrer du monitoring côté backend.
-- Ajouter les tests et Docker.
-
-## GitHub
-
-Ce dépôt contient la **version initiale du frontend**, avec données simulées et commentaires pédagogiques.
+Les mesures proviennent des formulaires et des simulations. La version fonctionne localement avec PostgreSQL.

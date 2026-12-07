@@ -1,6 +1,6 @@
 // Un type décrit la forme des données : TypeScript vérifie leurs propriétés.
 export type StatutAlerte = "Nouvelle" | "En cours" | "Résolue";
-export type Gravite = "Critique" | "Élevée" | "Moyenne";
+export type Gravite = "Critique" | "Élevée" | "Faible" | "Moyenne";
 
 export interface Evenement {
   date: string;

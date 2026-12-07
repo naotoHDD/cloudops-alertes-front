@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 
 import Connexion from "../components/Connexion";
-import TableauAlertes from "../components/TableauAlertes";
+import Plateforme from "../components/Plateforme";
 
 import {
   recupererProfil,
@@ -111,7 +111,7 @@ export default function Home() {
 
   // Interface principale
   return (
-    <TableauAlertes
+    <Plateforme
       token={token}
       role={profil.role}
       onLogout={seDeconnecter}

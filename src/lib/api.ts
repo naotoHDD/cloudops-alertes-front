@@ -3,7 +3,7 @@ import type { Alerte } from "./types";
 import type { Evenement } from "./types";
 
 // Adresse du backend NestJS
-const API_URL = "http://localhost:3001";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
 // Structure des alertes provenant de NestJS
 interface AlerteBackend {
@@ -24,6 +24,7 @@ export function convertirAlerte(a: AlerteBackend): Alerte {
   const gravite =
     a.severity === "CRITICAL" ? "Critique" :
     a.severity === "HIGH" ? "Élevée" :
+    a.severity === "LOW" ? "Faible" :
     "Moyenne";
 
   const statut =
@@ -235,3 +236,20 @@ export async function recupererProfil(
 
 
 
+
+export async function requete<T = unknown>(
+  route: string, token: string, method = "GET", valeurs?: Record<string, unknown>,
+): Promise<T> {
+  const response = await fetch(API_URL + "/" + route, {
+    method,
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: valeurs ? JSON.stringify(valeurs) : undefined,
+    cache: "no-store",
+  });
+  const resultat = await response.json();
+  if (!response.ok) {
+    const message = Array.isArray(resultat.message) ? resultat.message.join(" · ") : resultat.message;
+    throw new Error(message || "Erreur HTTP " + response.status);
+  }
+  return resultat;
+}

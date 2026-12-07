@@ -2,6 +2,7 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client';
+import { randomBytes } from 'node:crypto';
 import * as bcrypt from 'bcrypt';
 
 async function main() {
@@ -27,10 +28,8 @@ async function main() {
       return;
     }
 
-    const passwordHash = await bcrypt.hash(
-      'MotDePasseDeTest123!',
-      12,
-    );
+    const password = randomBytes(18).toString('base64url');
+    const passwordHash = await bcrypt.hash(password, 12);
 
     const user = await prisma.user.create({
       data: {
@@ -46,6 +45,7 @@ async function main() {
     });
 
     console.log('Utilisateur créé :', user);
+    console.log('Mot de passe temporaire :', password);
   } finally {
     await prisma.$disconnect();
   }

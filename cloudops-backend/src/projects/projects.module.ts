@@ -5,9 +5,11 @@ import { ProjectsService } from './projects.service';
 import { PrismaModule } from '../prisma/prisma.module';
 import { AuthModule } from '../auth/auth.module';
 
+import { MembersController } from './members.controller';
+
 @Module({
   imports: [PrismaModule, AuthModule],
-  controllers: [ProjectsController],
+  controllers: [ProjectsController, MembersController],
   providers: [ProjectsService],
   exports: [ProjectsService],
 })

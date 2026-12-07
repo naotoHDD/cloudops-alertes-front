@@ -1,5 +1,7 @@
 
 import {
+  IsNumber,
+  Max,
   IsString,
   IsInt,
   IsIP,
@@ -44,4 +46,16 @@ export class CreateServerDto {
   @IsOptional()
   @IsEnum(ServerStatus)
   status?: ServerStatus;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  cpuThreshold?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  ramThreshold?: number;
 }

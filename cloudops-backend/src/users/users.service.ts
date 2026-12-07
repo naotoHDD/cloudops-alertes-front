@@ -41,6 +41,7 @@ async create(dto: CreateUserDto) {
   return this.prisma.user.create({
     data: {
       name: dto.name,
+      role: dto.role,
       email: dto.email,
       passwordHash,
     },

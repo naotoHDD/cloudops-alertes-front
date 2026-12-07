@@ -1,0 +1,21 @@
+.espace { flex: 1; min-width: 0; }
+.navigation nav { display: grid; gap: .25rem; margin: 1.5rem 0; }
+.navigation button { background: transparent; border: 1px solid transparent; border-radius: .5rem; padding: .65rem .8rem; text-align: left; color: #eef5ff; cursor: pointer; }
+.navigation button:hover, .navigation button[aria-current=page] { background: #233e66; }
+.gestion { display: grid; align-content: start; gap: 1rem; }
+.gestion h1, .gestion h2 { margin: .3rem 0; }
+.gestion button, .espace [role=alert] button { border: 1px solid #a5b6ce; color: #163758; background: white; padding: .55rem .8rem; border-radius: .4rem; cursor: pointer; width: fit-content; }
+.gestion button:hover { background: #eaf3ff; }
+.gestion button:disabled { opacity: .6; }
+.indicateurs { display: grid; grid-template-columns: repeat(auto-fit,minmax(135px,1fr)); gap: .75rem; }
+.indicateurs button { width: 100%; text-align: left; padding: 1rem; }
+.indicateurs strong { display: block; font-size: 1.8rem; }
+.fiche { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 1rem; padding: 1rem; background: #fff; border: 1px solid #cad6e3; border-radius: .6rem; }
+.fiche h2,.fiche > div {grid-column: 1/-1;}
+.fiche label { display: grid; gap: .35rem; font-size: .9rem; }
+.fiche input,.fiche select,.choix-serveur select { padding: .6rem; border: 1px solid #aab9c8; border-radius: .35rem; color: #142b46; background: #fff; }
+.liste { overflow-x: auto; background: #fff; border-radius: .6rem; }
+.liste table { border-collapse: collapse; width: 100%; }
+.liste td,.liste th { text-align: left; padding: .65rem; border-bottom: 1px solid #e1e8f1; white-space: nowrap; }
+.liste td button { margin-right: .4rem; }
+@media(max-width:760px){.navigation nav {display:flex; overflow:auto; margin:.5rem 0;} .navigation nav button {white-space:nowrap;} .gestion {padding:1rem;}}

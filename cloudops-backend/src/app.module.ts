@@ -1,52 +1,27 @@
 import { Module } from '@nestjs/common';
-import { createObserveModule } from '@nestjs/observe';
+import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
+import { TeamsModule } from './teams/teams.module';
 import { ProjectsModule } from './projects/projects.module';
+import { EnvironmentsModule } from './environments/environments.module';
 import { ServersModule } from './servers/servers.module';
 import { ApplicationsModule } from './applications/applications.module';
 import { MetricsModule } from './metrics/metrics.module';
 import { AlertsModule } from './alerts/alerts.module';
 import { IncidentHistoryModule } from './incident-history/incident-history.module';
-
-export const { ObserveModule, ObserveInstrument } = createObserveModule();
-
+import { AccountsController } from './users/accounts.controller';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-    }),
-
-    PrismaModule,
-
-    ObserveModule.forRoot({
-      appKey: 'YOUR_APP_KEY',
-      appSecret: 'YOUR_APP_SECRET',
-      serviceId: 'cloudops-backend',
-    }),
-
-    UsersModule,
-
-    AuthModule,
-
-    ProjectsModule,
-
-    ServersModule,
-
-    ApplicationsModule,
-
-    MetricsModule,
-
-    AlertsModule,
-
-    IncidentHistoryModule,
+    ConfigModule.forRoot({ isGlobal: true }), PrismaModule, AuthModule, UsersModule,
+    TeamsModule, ProjectsModule, EnvironmentsModule, ServersModule, ApplicationsModule,
+    MetricsModule, AlertsModule, IncidentHistoryModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, AccountsController],
   providers: [AppService],
 })
 export class AppModule {}

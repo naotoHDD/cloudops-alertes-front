@@ -1,58 +1,16 @@
-
 import { NestFactory } from '@nestjs/core';
-import { AppModule, ObserveInstrument } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
-import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { AppModule } from './app.module';
+import { PrismaErrorFilter } from './prisma/prisma-error.filter';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
-    instrument: ObserveInstrument,
-  });
-
-  // Autoriser les frontends Next.js utilisés en développement
-app.enableCors({
-  origin: [
-    "http://localhost:3000",
-    "http://localhost:3001",
-    "http://localhost:3002",
-  ],
-  methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
-});
-
-  // Valider les données reçues par l'API
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  );
-
-  // Autoriser le frontend Next.js local
-  app.enableCors({
-    origin: 'http://localhost:3000',
-    methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
-  });
-
-  // Documentation Swagger
-  const config = new DocumentBuilder()
-    .setTitle('CloudOps Manager API')
-    .setDescription(
-      'API de gestion des projets, serveurs, applications, metriques et alertes.',
-    )
-    .setVersion('1.0')
-    .addBearerAuth()
-    .build();
-
-  const documentFactory = () =>
-    SwaggerModule.createDocument(app, config);
-
-  SwaggerModule.setup('api', app, documentFactory);
-
-  // Démarrer le backend
+  const app = await NestFactory.create(AppModule);
+  app.enableCors({ origin: ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:3002'] });
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+  app.useGlobalFilters(new PrismaErrorFilter());
+  const config = new DocumentBuilder().setTitle('CloudOps Manager').setVersion('1').addBearerAuth().build();
+  SwaggerModule.setup('api', app, () => SwaggerModule.createDocument(app, config));
   await app.listen(process.env.PORT ?? 3001);
 }
-
 void bootstrap();
